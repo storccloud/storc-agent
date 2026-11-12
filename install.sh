@@ -2,6 +2,12 @@
 # zone9-agent installer —
 #   curl -fsSL https://raw.githubusercontent.com/storccloud/storc-agent/main/install.sh | sudo sh
 #
+# The panel defaults to https://app.storc.cloud. Another panel (zone9:
+# https://app.zone9.cloud) is passed through sudo:
+#   curl -fsSL .../install.sh | sudo ZONE9_PANEL_URL=https://app.zone9.cloud sh
+# It goes into the unit and into the register command printed at the end. register writes
+# it to /etc/zone9/agent.json (panel_url), which is all the running service reads.
+#
 # What it does: downloads the binary, installs it into /usr/local/bin, and defines
 # a systemd service.
 # What it does NOT do: register with the panel. Registration is a separate and
@@ -11,14 +17,14 @@
 # The agent only ever connects OUTBOUND (panel API, 443). No inbound port is opened.
 set -eu
 
-PANEL="${ZONE9_PANEL_URL:-https://zone9.cloud}"
+PANEL="${ZONE9_PANEL_URL:-https://app.storc.cloud}"
 BIN_DIR="${ZONE9_BIN_DIR:-/usr/local/bin}"
 CONF_DIR="${ZONE9_CONF_DIR:-/etc/zone9}"
 
 say() { printf '  %s\n' "$1"; }
 die() { printf 'error: %s\n' "$1" >&2; exit 1; }
 
-[ "$(id -u)" -eq 0 ] || die "run as root (sudo sh -c \"curl -fsSL $PANEL/install.sh | sh\")"
+[ "$(id -u)" -eq 0 ] || die "run as root (curl -fsSL https://raw.githubusercontent.com/storccloud/storc-agent/main/install.sh | sudo sh)"
 
 case "$(uname -m)" in
   x86_64|amd64) ARCH=amd64 ;;
@@ -70,7 +76,7 @@ fi
 cat > /etc/systemd/system/zone9-agent.service <<UNIT
 [Unit]
 Description=zone9 agent
-Documentation=https://zone9.cloud
+Documentation=https://github.com/storccloud/storc-agent
 After=network-online.target
 Wants=network-online.target
 
@@ -103,7 +109,7 @@ Installed. Two steps remain:
        ZONE9_PVE_TOKEN=<secret>
 
   2) Pair it using the registration token from the panel:
-       zone9-agent register --token z9r_...
+       ZONE9_PANEL_URL=$PANEL zone9-agent register --token z9r_...
        systemctl enable --now zone9-agent
 
 NEXT

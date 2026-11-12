@@ -17,6 +17,14 @@ What is published here is what an operator downloads and runs.
 curl -fsSL https://raw.githubusercontent.com/storccloud/storc-agent/main/install.sh | sudo sh
 ```
 
+The agent talks to `https://app.storc.cloud` unless told otherwise. For another panel, pass
+it to the installer (zone9: `| sudo ZONE9_PANEL_URL=https://app.zone9.cloud sh`) and to
+`register` below (`ZONE9_PANEL_URL=https://app.zone9.cloud zone9-agent register ...`; the
+installer prints the command with the address filled in). `register` writes the address
+into `/etc/zone9/agent.json` as `panel_url`, and that is the only place the running
+service reads it from. To move a registered agent to another address, change `panel_url`
+there and restart `zone9-agent`.
+
 Then edit `/etc/zone9/regions.yaml` and pair it with the registration token from the
 panel:
 
@@ -89,7 +97,9 @@ interface. Two `default` lines mean the template is incomplete — see below.
 `./build-template.sh build lb` (or `gateway`, `s3`) builds a locked zone9 appliance: no
 sshd, no login, no users. It enrols itself with the panel at first boot through
 `guest/storc-<kind>-bootstrap.sh`, installed as `/usr/local/sbin/zone9-<kind>-bootstrap`,
-which runs on every boot.
+which runs on every boot. The panel address goes into the image as `/etc/zone9/api-url`
+(`ZONE9_API_URL`, default `https://app.storc.cloud/api/v1`; a zone9 build sets
+`https://app.zone9.cloud/api/v1`); the bootstrap and the daemon read it first.
 
 On the load balancer and object storage appliances the bootstrap also refreshes
 `storc-agent-update` from the latest release (checked against `SHA256SUMS`) on every boot.

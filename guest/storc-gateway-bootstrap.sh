@@ -26,7 +26,7 @@
 # token part does nothing unless a z9: serial is present and its marker is absent.
 set -eu
 
-API_URL="$(cat /etc/zone9/api-url 2>/dev/null || echo https://zone9.cloud/api/v1)"
+API_URL="$(cat /etc/zone9/api-url 2>/dev/null || echo https://app.storc.cloud/api/v1)"
 API_URL="${API_URL%/}"
 STATE="${ZONE9_STATE_DIR:-/var/lib/zone9}"
 SERIAL_FILE="${ZONE9_SERIAL_FILE:-/sys/class/dmi/id/product_serial}"

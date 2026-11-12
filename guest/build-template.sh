@@ -66,7 +66,11 @@ trap 'rm -f "${HOOK_TMP:-}" "${PARTIAL:-}"; [ -n "${APP_TMPDIR:-}" ] && rm -rf "
 GUEST_BASE_URL="${ZONE9_GUEST_BASE_URL:-https://raw.githubusercontent.com/storccloud/storc-agent/main/guest}"
 # The appliance daemons and the updater ship as release assets of the same repo.
 RELEASE_BASE_URL="${ZONE9_RELEASE_BASE_URL:-https://github.com/storccloud/storc-agent/releases/latest/download}"
-API_URL="${ZONE9_API_URL:-https://zone9.cloud/api/v1}"
+# Written into the image as /etc/zone9/api-url; the bootstrap and the daemon read it
+# before their built-in default. The default is storc's panel; a zone9 build sets
+# ZONE9_API_URL=https://app.zone9.cloud/api/v1. Never the bare zone9.cloud: that is the
+# marketing site, and its old /api/v1 route is being retired.
+API_URL="${ZONE9_API_URL:-https://app.storc.cloud/api/v1}"
 APPLIANCE_DISK_GB="${ZONE9_APPLIANCE_DISK_GB:-12}"
 # Temp files for the appliance branch; removed by the EXIT trap.
 APP_TMPDIR=""
@@ -83,7 +87,8 @@ environment:
   ZONE9_TEMPLATE_STORAGE   Proxmox storage        (default: Ceph-SSD)
   ZONE9_TEMPLATE_BRIDGE    bridge for the template (default: vmbr0)
   ZONE9_GUEST_NET          path to storc-guest-net.sh; downloaded if unset
-  ZONE9_API_URL            panel API the appliance calls (default: https://zone9.cloud/api/v1)
+  ZONE9_API_URL            panel API the appliance calls (default: https://app.storc.cloud/api/v1;
+                           zone9: https://app.zone9.cloud/api/v1)
   ZONE9_APPLIANCE_DISK_GB  appliance disk size    (default: 12)
 EOF
   exit 1
@@ -706,7 +711,7 @@ cmd_import() {
       qm resize "$vmid" scsi0 "${APPLIANCE_DISK_GB}G" ;;
   esac
   case "$tpl" in
-    z9-gateway|z9-lb)
+    z9-gateway|z9-lb|z9-s3)
       qm set "$vmid" --description "zone9 appliance template — ${tpl#z9-} (locked: no login; driven by the panel over SMBIOS bootstrap)" ;;
     z9-windows-*)
       qm set "$vmid" --description "zone9 image template — ${tpl#z9-} (cloudbase-init; BYOL, no licence included)" ;;
@@ -717,10 +722,10 @@ cmd_import() {
   qm config "$vmid"
 
   case "$tpl" in
-    z9-gateway|z9-lb)
+    z9-gateway|z9-lb|z9-s3)
       cat <<EOF
 
-OK  $tpl ready (vmid $vmid), disk on $STORAGE (${APPLIANCE_DISK_GB}G).
+OK  $tpl ready (vmid $vmid), disk on $STORAGE.
 
 Next:
   1. VERIFY — do not skip. A locked appliance cannot be repaired later; if something
@@ -732,11 +737,13 @@ Next:
          --ipconfig0 ip=<free-ip>/24,gw=<gw> --nameserver 1.1.1.1
        qm start $((vmid + 1)) && sleep 45
        qm guest exec $((vmid + 1)) -- /bin/sh -c "ip -4 -br a | grep -v '^lo'; \\
-         dpkg -l snapd 2>/dev/null | grep -c '^ii'; df -h / | tail -1"
+         dpkg -l snapd 2>/dev/null | grep -c '^ii'; df -h / | tail -1; cat /etc/zone9/api-url"
 
-     Expected: the address cloud-init gave, '0' (no snapd), and a ${APPLIANCE_DISK_GB}G root.
+     Expected: the address cloud-init gave, '0' (no snapd), a root of ${APPLIANCE_DISK_GB}G
+     (gateway, lb) or the image's own size (s3: the panel sizes it), and the API URL the
+     image was built with (ZONE9_API_URL; default https://app.storc.cloud/api/v1).
      'qm terminal' must show NO login: prompt. Then: qm stop / qm destroy the clone.
-  2. Map the image in executor/regions.yaml (images.${tpl#z9-}: $vmid) and restart the agent.
+  2. Map the image in the agent's regions.yaml (images.${tpl#z9-}: $vmid) and restart the agent.
 EOF
       ;;
     *)

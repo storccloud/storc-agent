@@ -22,7 +22,7 @@
 # operator can read what happened, so everything is logged there too.
 set -eu
 
-API_URL="$(cat /etc/zone9/api-url 2>/dev/null || echo https://zone9.cloud/api/v1)"
+API_URL="$(cat /etc/zone9/api-url 2>/dev/null || echo https://app.storc.cloud/api/v1)"
 API_URL="${API_URL%/}"
 STATE="${ZONE9_STATE_DIR:-/var/lib/zone9}"
 ENV_FILE="${ZONE9_LB_ENV:-/etc/zone9/lb.env}"
