@@ -98,8 +98,8 @@ interface. Two `default` lines mean the template is incomplete — see below.
 sshd, no login, no users. It enrols itself with the panel at first boot through
 `guest/storc-<kind>-bootstrap.sh`, installed as `/usr/local/sbin/zone9-<kind>-bootstrap`,
 which runs on every boot. The panel address goes into the image as `/etc/zone9/api-url`
-(`ZONE9_API_URL`, default `https://app.storc.cloud/api/v1`; a zone9 build sets
-`https://app.zone9.cloud/api/v1`); the bootstrap and the daemon read it first.
+(`ZONE9_API_URL`, default `https://app.storc.cloud/api/v1`, which zone9's appliances use too);
+the bootstrap and the daemon read it first.
 
 On the load balancer and object storage appliances the bootstrap also refreshes
 `storc-agent-update` from the latest release (checked against `SHA256SUMS`) on every boot.

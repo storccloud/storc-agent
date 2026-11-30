@@ -67,9 +67,9 @@ GUEST_BASE_URL="${ZONE9_GUEST_BASE_URL:-https://raw.githubusercontent.com/storcc
 # The appliance daemons and the updater ship as release assets of the same repo.
 RELEASE_BASE_URL="${ZONE9_RELEASE_BASE_URL:-https://github.com/storccloud/storc-agent/releases/latest/download}"
 # Written into the image as /etc/zone9/api-url; the bootstrap and the daemon read it
-# before their built-in default. The default is storc's panel; a zone9 build sets
-# ZONE9_API_URL=https://app.zone9.cloud/api/v1. Never the bare zone9.cloud: that is the
-# marketing site, and its old /api/v1 route is being retired.
+# before their built-in default. The default is storc's panel, which zone9's appliances use
+# too; set ZONE9_API_URL only to build for another panel. Never the bare zone9.cloud: that is
+# the marketing site, and its old /api/v1 route is being retired.
 API_URL="${ZONE9_API_URL:-https://app.storc.cloud/api/v1}"
 APPLIANCE_DISK_GB="${ZONE9_APPLIANCE_DISK_GB:-12}"
 # Temp files for the appliance branch; removed by the EXIT trap.
@@ -87,8 +87,7 @@ environment:
   ZONE9_TEMPLATE_STORAGE   Proxmox storage        (default: Ceph-SSD)
   ZONE9_TEMPLATE_BRIDGE    bridge for the template (default: vmbr0)
   ZONE9_GUEST_NET          path to storc-guest-net.sh; downloaded if unset
-  ZONE9_API_URL            panel API the appliance calls (default: https://app.storc.cloud/api/v1;
-                           zone9: https://app.zone9.cloud/api/v1)
+  ZONE9_API_URL            panel API the appliance calls (default: https://app.storc.cloud/api/v1)
   ZONE9_APPLIANCE_DISK_GB  appliance disk size    (default: 12)
 EOF
   exit 1
