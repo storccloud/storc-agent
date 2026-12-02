@@ -336,7 +336,8 @@ CFG
     --upload "$APP_TMPDIR/zone9-lb.service:/etc/systemd/system/zone9-lb.service"
     # --install writes the units and tries to start the timer; the start half cannot
     # work in a chroot, so the enable is done explicitly afterwards.
-    --run-command 'storc-agent-update --install || true'
+    # Full path: /usr/local/sbin is not on PATH in virt-customize's shell.
+    --run-command '/usr/local/sbin/storc-agent-update --install || true'
     --run-command 'systemctl enable storc-agent-update.timer || true'
     --run-command 'systemctl disable zone9-lb 2>/dev/null || true'
   )
@@ -432,7 +433,7 @@ DEF
     --upload "$APP_TMPDIR/zone9-s3.service:/etc/systemd/system/zone9-s3.service"
     --upload "$APP_TMPDIR/garage.service:/etc/systemd/system/garage.service"
     --mkdir '/var/lib/garage'
-    --run-command 'storc-agent-update --install || true'
+    --run-command '/usr/local/sbin/storc-agent-update --install || true'
     --run-command 'systemctl enable storc-agent-update.timer || true'
     --run-command 'systemctl disable zone9-s3 2>/dev/null || true'
     --run-command 'systemctl disable garage 2>/dev/null || true'
